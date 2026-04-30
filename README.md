@@ -94,13 +94,13 @@ data/mvtec/
 Example using the **metal_nut** category:
 
 ```bash
-python train_ad.py --data-root data/mvtec --category metal_nut --epochs 20 --batch-size 16 --image-size 256
+python train.py --data-root data/mvtec --category metal_nut --epochs 20 --batch-size 16 --image-size 256
 ```
 
 ### 4) Evaluate and generate heatmaps
 
 ```bash
-python evaluate_ad.py --data-root data/mvtec --category tile --checkpoint checkpoints/tile_best.pt --image-size 256 --save-vis 20
+python evaluate.py --data-root data/mvtec --category tile --checkpoint checkpoints/tile_best.pt --image-size 256 --save-vis 20
 ```
 
 This will save:
@@ -116,7 +116,7 @@ results/tile/summary.md
 ### 5) Predict on one image
 
 ```bash
-python predict_ad.py --image path/to/image.png --checkpoint checkpoints/tile_best.pt --image-size 256 --output results/prediction_tile.png
+python predict.py --image data/mvtec/metal_nut/test/<type>/<image>.png --checkpoint checkpoints/metal_nut_best.pt --image-size 256 --output results/prediction_matal_nut.png
 ```
 
 ### 6) Launch the demo app
