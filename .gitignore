@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+venv/
+.env
+.DS_Store
+results/*
+!results/.gitkeep
+!results/metal_nut/
+!results/metal_nut/**
+data/mvtec/
+.streamlit/
