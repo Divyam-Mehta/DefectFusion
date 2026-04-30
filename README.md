@@ -150,9 +150,9 @@ The following examples show reconstruction-based anomaly heatmaps generated on t
 ```text
 DefectFusion-AD/
 ├── app.py
-├── train_ad.py
-├── evaluate_ad.py
-├── predict_ad.py
+├── train.py
+├── evaluate.py
+├── predict.py
 ├── requirements.txt
 ├── README.md
 ├── docs/
@@ -161,9 +161,9 @@ DefectFusion-AD/
 │   └── README.md
 ├── src/
 │   ├── __init__.py
-│   ├── ad_dataset.py
-│   ├── ad_model.py
-│   ├── ad_utils.py
+│   ├── dataset.py
+│   ├── model.py
+│   ├── utils.py
 │   └── preprocessing.py
 ├── scripts/
 │   └── make_github_gallery.py
