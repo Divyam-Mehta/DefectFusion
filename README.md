@@ -148,7 +148,7 @@ The following examples show reconstruction-based anomaly heatmaps generated on t
 ## Repository structure
 
 ```text
-DefectFusion-AD/
+DefectFusion/
 ├── app.py
 ├── train.py
 ├── evaluate.py
