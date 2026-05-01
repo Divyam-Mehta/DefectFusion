@@ -1,6 +1,6 @@
 import torch
 
-from src.ad_model import build_model
+from src.model import build_model
 
 
 def test_forward_pass():

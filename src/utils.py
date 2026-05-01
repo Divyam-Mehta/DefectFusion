@@ -17,22 +17,57 @@ def tensor_to_image(x: torch.Tensor) -> np.ndarray:
     x = np.transpose(x, (1, 2, 0))
     x = (x * 255).astype(np.uint8)
     return x
-def compute_anomaly_map(rgb: np.ndarray, recon_rgb: np.ndarray, alpha: float = 0.6, beta: float = 0.2, gamma: float = 0.2) -> np.ndarray:
+def compute_raw_anomaly_map(
+    rgb: np.ndarray,
+    recon_rgb: np.ndarray,
+    alpha: float = 0.6,
+    beta: float = 0.2,
+    gamma: float = 0.2,
+) -> np.ndarray:
     rgb_f = rgb.astype(np.float32) / 255.0
     recon_f = recon_rgb.astype(np.float32) / 255.0
+
     rgb_err = np.mean(np.abs(rgb_f - recon_f), axis=2)
+
     edge_orig = make_edge_map(rgb)
     edge_recon = make_edge_map(recon_rgb)
     edge_err = np.abs(edge_orig - edge_recon)
+
     tex_orig = make_texture_map(rgb)
     tex_recon = make_texture_map(recon_rgb)
     tex_err = np.abs(tex_orig - tex_recon)
-    amap = alpha * rgb_err + beta * edge_err + gamma * tex_err
-    amap = cv2.GaussianBlur(amap, (0, 0), sigmaX=2.0)
+
+    anomaly_map = alpha * rgb_err + beta * edge_err + gamma * tex_err
+    anomaly_map = cv2.GaussianBlur(anomaly_map, (0, 0), sigmaX=2.0)
+
+    return anomaly_map.astype(np.float32)
+
+
+def normalize_anomaly_map(anomaly_map: np.ndarray) -> np.ndarray:
+    amap = anomaly_map.astype(np.float32)
     amap = amap - amap.min()
+
     if amap.max() > 0:
         amap = amap / amap.max()
+
     return amap.astype(np.float32)
+
+
+def compute_anomaly_map(
+    rgb: np.ndarray,
+    recon_rgb: np.ndarray,
+    alpha: float = 0.6,
+    beta: float = 0.2,
+    gamma: float = 0.2,
+) -> np.ndarray:
+    raw_map = compute_raw_anomaly_map(
+        rgb,
+        recon_rgb,
+        alpha=alpha,
+        beta=beta,
+        gamma=gamma,
+    )
+    return normalize_anomaly_map(raw_map)
 def image_score_from_map(anomaly_map: np.ndarray, top_percent: float = 0.05) -> float:
     flat = anomaly_map.reshape(-1)
     k = max(1, int(len(flat) * top_percent))
@@ -127,7 +162,6 @@ def write_summary_markdown(category: str, metrics: dict, save_path: str | Path) 
         "- `pr_curve.png`",
         "- `sample_heatmaps/`",
         "",
-        "These can be embedded directly into your GitHub README.",
     ]
     save_path = Path(save_path)
     save_path.parent.mkdir(parents=True, exist_ok=True)

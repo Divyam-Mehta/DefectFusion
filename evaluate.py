@@ -78,8 +78,12 @@ def main():
             recon = model(rgb, edge, texture)
             rgb_np = tensor_to_image(rgb)
             recon_np = tensor_to_image(recon)
-            anomaly_map = compute_anomaly_map(rgb_np, recon_np)
-            image_score = image_score_from_map(anomaly_map, top_percent=0.05)
+            from src.utils import compute_raw_anomaly_map, normalize_anomaly_map
+
+            raw_anomaly_map = compute_raw_anomaly_map(rgb_np, recon_np)
+            vis_anomaly_map = normalize_anomaly_map(raw_anomaly_map)
+
+            image_score = image_score_from_map(raw_anomaly_map, top_percent=0.05)
 
             labels.append(label)
             scores.append(image_score)
@@ -87,12 +91,20 @@ def main():
             mask_np = mask.squeeze().numpy().astype(np.uint8)
             if label == 1:
                 pixel_labels.append(mask_np.reshape(-1))
-                pixel_scores.append(anomaly_map.reshape(-1))
+                pixel_scores.append(raw_anomaly_map.reshape(-1))
 
-            if saved < args.save_vis:
-                title = f"{path.name} | true={label} | type={defect_type} | score={image_score:.4f}"
-                save_visualization(rgb_np, recon_np, anomaly_map, vis_dir / f"{idx:04d}_{path.stem}.png", title=title)
-                saved += 1
+            subdir = vis_dir / defect_type
+            subdir.mkdir(parents=True, exist_ok=True)
+
+            title = f"{path.name} | true={label} | type={defect_type} | score={image_score:.4f}"
+
+            save_visualization(
+                rgb_np,
+                recon_np,
+                vis_anomaly_map,
+                subdir / path.name,
+                title=title,
+)
 
     metrics = compute_metrics(labels, scores)
     if pixel_labels:

@@ -17,7 +17,7 @@ class MVTecDataset(Dataset):
     """Dataset loader for MVTec.
 
     Training uses only train/good images.
-    Testing uses all test images and optional ground-truth masks.
+    Testing uses all test images.
     """
 
     def __init__(
